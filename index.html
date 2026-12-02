@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage Pro | BCA Student Management System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for polished SaaS feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-id-card, #printable-id-card * {
+                visibility: visible;
+            }
+            #printable-id-card {
+                position: fixed;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                box-shadow: none !important;
+                border: 2px solid #1e3a8a !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Main App Wrapper -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-20 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden transition-opacity"></div>
+
+        <!-- Collapsible Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-white transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-xl">
+            <div>
+                <!-- Brand Header -->
+                <div class="flex items-center justify-between h-16 px-6 bg-slate-950 border-b border-slate-800">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/30">
+                            <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-lg tracking-tight text-white block leading-none">EduManage</span>
+                            <span class="text-[11px] font-medium text-brand-400 tracking-wider uppercase">BCA Portal v2.0</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="p-4 space-y-1.5 mt-2">
+                    <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Main Menu</p>
+                    
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white shadow-md shadow-brand-600/20 transition-all">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Dashboard</span>
+                    </button>
+
+                    <button onclick="switchTab('students')" id="nav-students" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i class="fa-solid fa-user-graduate w-5 text-center"></i>
+                        <span>Students Directory</span>
+                    </button>
+
+                    <button onclick="openStudentModal()" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i class="fa-solid fa-user-plus w-5 text-center text-emerald-400"></i>
+                        <span>Add New Student</span>
+                    </button>
+
+                    <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i class="fa-solid fa-calendar-check w-5 text-center"></i>
+                        <span>Attendance Tracker</span>
+                    </button>
+
+                    <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mt-6 mb-2">Utilities</p>
+
+                    <button onclick="exportToCSV()" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                        <i class="fa-solid fa-file-csv w-5 text-center text-amber-400"></i>
+                        <span>Export CSV Report</span>
+                    </button>
+
+                    <button onclick="resetDemoData()" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-rose-950/50 hover:text-rose-300 transition-all">
+                        <i class="fa-solid fa-rotate-right w-5 text-center"></i>
+                        <span>Reset Demo Data</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Academic Info Footer -->
+            <div class="p-4 m-4 rounded-xl bg-slate-800/80 border border-slate-700/60">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-bold text-sm">
+                        HOD
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-white truncate">Dept. of Computer App.</p>
+                        <p class="text-xs text-slate-400 truncate">Session 2025 - 2026</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Academic Dashboard</h1>
+                        <p id="current-date" class="text-xs text-slate-500 hidden sm:block"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="exportToCSV()" class="hidden sm:inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition shadow-sm">
+                        <i class="fa-solid fa-download text-slate-500"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="openStudentModal()" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition shadow-sm shadow-brand-600/20">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Student</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable View Container -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+                <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+                <section id="view-dashboard" class="space-y-6">
+                    <!-- KPI Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+                        <!-- Total Students -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-500">Total Enrolled</p>
+                                    <h3 id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-brand-600 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-xs text-emerald-600 font-medium">
+                                <i class="fa-solid fa-arrow-trend-up mr-1.5"></i>
+                                <span>Academic Year 2025-26</span>
+                            </div>
+                        </div>
+
+                        <!-- Active Students -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-500">Active Students</p>
+                                    <h3 id="kpi-active" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-xs text-slate-500">
+                                <span id="kpi-active-pct" class="font-semibold text-emerald-600 mr-1">100%</span> currently pursuing
+                            </div>
+                        </div>
+
+                        <!-- Average Attendance -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-500">Avg. Attendance</p>
+                                    <h3 id="kpi-attendance" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0%</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-clipboard-user"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-xs text-slate-500">
+                                <span>Minimum required: <strong class="text-slate-700">75%</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Courses Offered -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-500">Courses Offered</p>
+                                    <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">4</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-xs text-slate-500 truncate">
+                                <span>BCA, MCA, B.Sc IT, BBA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics & Recent Admissions Split -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Course Distribution Card -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-5">
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900">Course Distribution</h2>
+                                    <p class="text-xs text-slate-500">Enrollment breakdown by stream</p>
+                                </div>
+                                <span class="p-2 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">Live</span>
+                            </div>
+                            <div id="course-distribution-bars" class="space-y-4">
+                                <!-- Injected dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Recent Admissions Table -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900">Recent Admissions</h2>
+                                    <p class="text-xs text-slate-500">Latest registered students in the portal</p>
+                                </div>
+                                <button onclick="switchTab('students')" class="text-sm font-semibold text-brand-600 hover:text-brand-700">
+                                    View All <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200/80">
+                                            <th class="py-3 px-5 font-semibold">Student</th>
+                                            <th class="py-3 px-5 font-semibold">Roll No</th>
+                                            <th class="py-3 px-5 font-semibold">Course & Sem</th>
+                                            <th class="py-3 px-5 font-semibold">CGPA</th>
+                                            <th class="py-3 px-5 font-semibold">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-students-tbody" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Injected dynamically via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 2: STUDENTS DIRECTORY ==================== -->
+                <section id="view-students" class="hidden space-y-5">
+                    <!-- Search & Filter Bar -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                        <!-- Search Input -->
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="search-input" onkeyup="renderStudentsTable()" placeholder="Search by student name, roll number, or email..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
+                            <select id="filter-course" onchange="renderStudentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 focus:outline-none focus:border-brand-500">
+                                <option value="ALL">All Courses</option>
+                                <option value="BCA">BCA</option>
+                                <option value="MCA">MCA</option>
+                                <option value="B.Sc IT">B.Sc IT</option>
+                                <option value="BBA">BBA</option>
+                            </select>
+
+                            <select id="filter-sem" onchange="renderStudentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 focus:outline-none focus:border-brand-500">
+                                <option value="ALL">All Semesters</option>
+                                <option value="Sem 1">Sem 1</option>
+                                <option value="Sem 2">Sem 2</option>
+                                <option value="Sem 3">Sem 3</option>
+                                <option value="Sem 4">Sem 4</option>
+                                <option value="Sem 5">Sem 5</option>
+                                <option value="Sem 6">Sem 6</option>
+                            </select>
+
+                            <select id="filter-status" onchange="renderStudentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-700 focus:outline-none focus:border-brand-500">
+                  
